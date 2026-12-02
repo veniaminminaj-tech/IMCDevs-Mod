@@ -44,6 +44,7 @@ end
 
 local GetShopProducts = getRemote("RemoteFunction", "GetShopProducts")
 local ShopNotice = getRemote("RemoteEvent", "ShopNotice")
+local Announcement = getRemote("RemoteEvent", "IMCDevsAnnouncement")
 
 local function isAdmin(player)
     if game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId then
@@ -167,13 +168,7 @@ local function findPlayer(name)
 end
 
 local function announce(message)
-    local event = ReplicatedStorage:FindFirstChild("IMCDevsAnnouncement")
-    if not event then
-        event = Instance.new("RemoteEvent")
-        event.Name = "IMCDevsAnnouncement"
-        event.Parent = ReplicatedStorage
-    end
-    event:FireAllClients(message)
+    Announcement:FireAllClients(message)
 end
 
 local function targetHumanoid(player)
@@ -469,50 +464,155 @@ task.spawn(function()
     end
 end)
 
--- Existing global MOST PLAYED ranking, updated by every server.
-local playtimeStartedAt = {}
-local function startPlaytime(player)
-    playtimeStartedAt[player.UserId] = os.clock()
+-- Physical MOST PLAYED board. Playtime totals are recorded by IMCDevsV3.server.lua.
+local playtimeStore = DataStoreService:GetOrderedDataStore("IMCDevs_TotalPlaytime_v1")
+local usernameCache = {}
+
+local function formatPlaytime(seconds)
+    seconds = math.max(0, math.floor(tonumber(seconds) or 0))
+    local hours = math.floor(seconds / 3600)
+    local minutes = math.floor((seconds % 3600) / 60)
+    if hours > 0 then return string.format("%dh %02dm", hours, minutes) end
+    return string.format("%dm", minutes)
 end
 
-local function savePlaytime(player)
-    local started = playtimeStartedAt[player.UserId]
-    if not started then return end
-    local elapsed = math.floor(os.clock() - started)
-    if elapsed < 1 then return end
-    local ok, err = pcall(function()
-        playtimeStore:IncrementAsync(tostring(player.UserId), elapsed)
+local function getUsername(userId)
+    if usernameCache[userId] then return usernameCache[userId] end
+    local name = "User " .. tostring(userId)
+    local ok, result = pcall(function()
+        return Players:GetNameFromUserIdAsync(userId)
     end)
-    if ok then
-        playtimeStartedAt[player.UserId] = os.clock()
-    else
-        warn("[IMCDevs Playtime] Save failed: " .. tostring(err))
-    end
+    if ok and result then name = result end
+    usernameCache[userId] = name
+    return name
 end
 
-Players.PlayerAdded:Connect(startPlaytime)
-for _, player in ipairs(Players:GetPlayers()) do startPlaytime(player) end
-Players.PlayerRemoving:Connect(function(player)
-    savePlaytime(player)
-    playtimeStartedAt[player.UserId] = nil
-    lastAdminCommand[player.UserId] = nil
-    frozenStates[player.UserId] = nil
-    jailedPositions[player.UserId] = nil
-end)
-
-game:BindToClose(function()
-    for _, player in ipairs(Players:GetPlayers()) do
-        saveTickets(player)
-        savePlaytime(player)
+local function createMostPlayedBoard()
+    local world = Workspace:FindFirstChild("IMCDevsWorld")
+    local lobby = world and world:FindFirstChild("Lobby")
+    if not lobby then
+        warn("[IMCDevs] Lobby not found; MOST PLAYED board was not created.")
+        return nil
     end
-end)
+
+    local previous = lobby:FindFirstChild("MostPlayedBoard")
+    if previous then previous:Destroy() end
+
+    local board = Instance.new("Part")
+    board.Name = "MostPlayedBoard"
+    board.Size = Vector3.new(25, 14, 1)
+    board.Position = Vector3.new(42, 9, -12)
+    board.Anchored = true
+    board.Material = Enum.Material.SmoothPlastic
+    board.Color = Color3.fromRGB(65, 65, 65)
+    board.TopSurface = Enum.SurfaceType.Smooth
+    board.BottomSurface = Enum.SurfaceType.Smooth
+    board.Parent = lobby
+
+    local surface = Instance.new("SurfaceGui")
+    surface.Name = "MostPlayedSurface"
+    surface.Face = Enum.NormalId.Front
+    surface.CanvasSize = Vector2.new(900, 500)
+    surface.LightInfluence = 0
+    surface.Parent = board
+
+    local background = Instance.new("Frame")
+    background.Name = "Background"
+    background.Size = UDim2.fromScale(1, 1)
+    background.BackgroundColor3 = Color3.fromRGB(190, 190, 190)
+    background.BorderColor3 = Color3.fromRGB(25, 25, 25)
+    background.BorderSizePixel = 5
+    background.Parent = surface
+
+    local title = Instance.new("TextLabel")
+    title.Name = "Title"
+    title.Size = UDim2.new(1, 0, 0, 72)
+    title.BackgroundColor3 = Color3.fromRGB(35, 85, 145)
+    title.BorderSizePixel = 0
+    title.Text = "MOST PLAYED"
+    title.TextColor3 = Color3.new(1, 1, 1)
+    title.Font = Enum.Font.Legacy
+    title.TextScaled = true
+    title.Parent = background
+
+    local subtitle = Instance.new("TextLabel")
+    subtitle.Position = UDim2.fromOffset(15, 76)
+    subtitle.Size = UDim2.new(1, -30, 0, 34)
+    subtitle.BackgroundTransparency = 1
+    subtitle.Text = "TOP 10 PLAYERS - ALL SERVERS"
+    subtitle.TextColor3 = Color3.fromRGB(25, 25, 25)
+    subtitle.Font = Enum.Font.Legacy
+    subtitle.TextSize = 24
+    subtitle.Parent = background
+
+    local rows = {}
+    for rank = 1, 10 do
+        local row = Instance.new("TextLabel")
+        row.Name = "Rank" .. rank
+        row.Position = UDim2.fromOffset(18, 116 + (rank - 1) * 34)
+        row.Size = UDim2.new(1, -36, 0, 32)
+        row.BackgroundColor3 = rank % 2 == 0 and Color3.fromRGB(215, 215, 215) or Color3.fromRGB(235, 235, 235)
+        row.BorderColor3 = Color3.fromRGB(115, 115, 115)
+        row.Text = string.format("%02d. Loading...", rank)
+        row.TextColor3 = Color3.fromRGB(25, 25, 25)
+        row.TextXAlignment = Enum.TextXAlignment.Left
+        row.Font = Enum.Font.Legacy
+        row.TextSize = 22
+        row.Parent = background
+        rows[rank] = row
+    end
+
+    local footer = Instance.new("TextLabel")
+    footer.Name = "Updated"
+    footer.Position = UDim2.new(0, 18, 1, -28)
+    footer.Size = UDim2.new(1, -36, 0, 22)
+    footer.BackgroundTransparency = 1
+    footer.Text = "Loading global ranking..."
+    footer.TextColor3 = Color3.fromRGB(35, 35, 35)
+    footer.Font = Enum.Font.Legacy
+    footer.TextSize = 16
+    footer.TextXAlignment = Enum.TextXAlignment.Left
+    footer.Parent = background
+
+    return rows, footer
+end
+
+local boardRows, boardFooter = createMostPlayedBoard()
+
+local function refreshMostPlayedBoard()
+    if not boardRows then return end
+    local ok, pages = pcall(function()
+        return playtimeStore:GetSortedAsync(false, 10)
+    end)
+    if not ok then
+        for rank = 1, 10 do
+            boardRows[rank].Text = string.format("%02d. Ranking unavailable", rank)
+        end
+        boardFooter.Text = "DataStore unavailable - retrying soon"
+        warn("[IMCDevs MOST PLAYED] Read failed: " .. tostring(pages))
+        return
+    end
+
+    local entries = pages:GetCurrentPage()
+    for rank = 1, 10 do
+        local entry = entries[rank]
+        if entry then
+            local userId = tonumber(entry.key)
+            local username = userId and getUsername(userId) or ("User " .. tostring(entry.key))
+            boardRows[rank].Text = string.format("%02d. %-18s %s", rank, username, formatPlaytime(entry.value))
+        else
+            boardRows[rank].Text = string.format("%02d. ---", rank)
+        end
+    end
+    boardFooter.Text = "Global ranking - refreshes every 60 seconds"
+end
 
 task.spawn(function()
+    task.wait(8)
+    refreshMostPlayedBoard()
     while true do
         task.wait(60)
-        for _, player in ipairs(Players:GetPlayers()) do
-            savePlaytime(player)
-        end
+        refreshMostPlayedBoard()
     end
 end)
 
