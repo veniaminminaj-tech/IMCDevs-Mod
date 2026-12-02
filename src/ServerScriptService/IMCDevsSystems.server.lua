@@ -492,10 +492,11 @@ local function getUsername(userId)
 end
 
 local function createMostPlayedBoard()
-    local world = Workspace:FindFirstChild("IMCDevsWorld")
-    local lobby = world and world:FindFirstChild("Lobby")
+    -- The main lobby script may start a moment later; wait for it instead of skipping the board.
+    local world = Workspace:WaitForChild("IMCDevsWorld", 30)
+    local lobby = world and world:WaitForChild("Lobby", 30)
     if not lobby then
-        warn("[IMCDevs] Lobby not found; MOST PLAYED board was not created.")
+        warn("[IMCDevs] Lobby did not appear; MOST PLAYED board was not created.")
         return nil
     end
 
