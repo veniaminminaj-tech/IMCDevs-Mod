@@ -150,7 +150,7 @@ make("TextLabel", {
 
 local clickBusy = false
 mouse.Button1Down:Connect(function()
-    if not panel.Visible or activeTool == "OFF" or clickBusy then return end
+    if panel.Visible or activeTool == "OFF" or clickBusy then return end
     local target = mouse.Target
     if not target then return end
     clickBusy = true
