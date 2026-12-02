@@ -1,42 +1,46 @@
-# IMCDevs Mod 3.1
+# IMCDevs Mod 3.2
 
-A retro Roblox sandbox prototype inspired by the classic 2008–2012 era. The project deliberately keeps the old Roblox visual language: blocky R6 avatars, plastic parts, Legacy font, grey windows and blue title bars.
+A classic Roblox sandbox inspired by the 2008–2012 era: blocky R6 characters, plastic parts, Legacy font and grey/blue windows.
 
-## Current features
-- Classic lobby with grass base, spawn platform, welcome board, colored pillars and an R6 mannequin.
-- F6 ModMaker window with Build, Tool Gun, Dummies and Rules pages.
-- Build palette: Block, BigBlock, LongBlock, Pillar, Ball, Wedge and FlatPlate.
-- Eight classic colors.
-- Tool Gun modes: Move, Rotate, Delete, Freeze and Duplicate.
-- Spawn up to 8 R6 dummies and up to 50 parts per player.
-- Server-side ownership checks, distance checks and action rate limiting.
-- Clear-own-build action.
-- Community rules and guidance to use Roblox's built-in Report feature.
+## Included systems
+- Classic lobby, F6 ModMaker, build palette, Tool Gun and R6 mannequins.
+- Physical MOST PLAYED board in every server lobby, showing the global top 10 by total playtime across all servers. It refreshes every 60 seconds.
+- Persistent Tickets currency displayed in leaderstats and a small HUD.
+- Ticket shop UI for Roblox Developer Products. Product IDs and rewards must be configured in IMCDevsSystems.server.lua.
+- Admin tools: speed, jump, freeze, unfreeze, bring, goto, sit, visual-only explode, jail, unjail, respawn, announce and help.
+- Admin command `;give tckets username amount` grants Tickets.
+- `25tome` randomly selects up to 25 players from other active servers of this same experience and teleports them to the admin's current server. There is no opt-in queue.
+- `25back` sends meetup participants back to the server they came from when it is still available; if that server has closed, the return may fall back to a public server.
 
-## Install in Roblox Studio
-1. Open your experience in Roblox Studio.
-2. In Explorer, set **StarterPlayer → CharacterRigType** to **R6**.
-3. Create a Script in **ServerScriptService** and paste `src/ServerScriptService/IMCDevsV3.server.lua`.
-4. Create a LocalScript in **StarterPlayer → StarterPlayerScripts** and paste `src/StarterPlayer/StarterPlayerScripts/IMCDevsV3.client.lua`.
-5. Press Play. Press **F6** to open ModMaker.
+## Install
+1. In Roblox Studio, set StarterPlayer > CharacterRigType to R6.
+2. Put IMCDevsV3.server.lua and IMCDevsSystems.server.lua in ServerScriptService as separate Scripts.
+3. Put IMCDevsV3.client.lua and IMCDevsSystems.client.lua in StarterPlayer > StarterPlayerScripts as separate LocalScripts.
+4. Publish the experience.
+5. In Game Settings > Security, enable Enable Studio Access to API Services for Studio DataStore testing.
+6. Test cross-server meetup with multiple live servers. MessagingService, MemoryStoreService and TeleportService are required; TeleportService does not fully work in ordinary local Studio Play tests.
 
-## Safety and moderation
-- Keep Roblox's standard TextChatService filtering enabled. Do not replace it with custom unfiltered chat.
-- Do not permit user-generated offensive names, hate speech, harassment, threats, scams, or personal-information sharing.
-- The Rules page explains expected conduct and points players to Roblox's built-in Report option.
-- A game-side UI cannot prevent players from using Roblox's platform reporting tools. Review reports and moderate fairly.
-- This prototype does not claim to submit platform reports or guarantee that no player will report the experience.
+## Configure admins and paid Ticket packs
+- The experience's user-owner is automatically an admin. For a group-owned experience, add trusted user IDs to AdminUserIds in IMCDevsSystems.server.lua.
+- Add each real Roblox Developer Product ID as the key in TicketProducts and the number of Tickets as its value. Example: [1234567890] = 250. Replace the example ID with a product created for this experience.
+- The shop will display purchase options only after valid Developer Product IDs have been configured.
+- Do not add a second MarketplaceService.ProcessReceipt handler in another script.
 
-## Current limitations
-- Server browser, private server creation and TeleportService flow are not included in this build.
-- Tool Gun operations currently work only on parts created by the same player.
-- The game has not been tested in Roblox Studio in this environment. Test all scripts in a private test place before publishing.
+## Admin command examples
+- `;speed username 40` and `;jump username 80`
+- `;freeze username` and `;unfreeze username`
+- `;bring username`, `;goto username` and `;sit username`
+- `;explode username` (visual effect only; no damage)
+- `;jail username`, `;unjail username` and `;respawn username`
+- `;announce message` and `;help`
+- `;give tckets username 500`
+- `25tome` and `25back`
 
-
-## MOST PLAYED global leaderboard
-- Each server creates a classic-style MOST PLAYED board in the lobby.
-- The board shows the top 10 players by total playtime across all servers of this experience.
-- Playtime is stored in an OrderedDataStore and the board refreshes every 60 seconds.
-- Publish the experience and enable **Game Settings → Security → Enable Studio Access to API Services** to test DataStores in Studio.
-- DataStore requests can fail or be throttled; the board displays an unavailable message and retries on the next refresh.
-- Session time is saved every 60 seconds, when a player leaves, and when the server closes.
+## Notes and limitations
+- The cross-server meetup is limited to this same Roblox experience and capped at 25 players per request. Players are randomly selected from active servers; no queue is used. MessagingService delivery, MemoryStore availability, server capacity and teleport failures can affect the result.
+- 25back uses the recorded source server JobId. If that server has shut down, Roblox may place the player in another public server instead.
+- Admin commands are restricted to the experience owner and configured AdminUserIds.
+- Tickets persist through DataStore. Paid purchases remain unavailable until real Developer Product IDs are configured.
+- DataStore and cross-server APIs require a published experience; enable Studio API access for DataStore tests.
+- Roblox chat filtering and platform reporting remain enabled.
+- The scripts have not been run in Roblox Studio in this environment. Test in a private place with multiple live servers before publishing to players.
