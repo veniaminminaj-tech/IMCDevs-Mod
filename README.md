@@ -1,4 +1,4 @@
-# IMCDevs Mod 3.0
+# IMCDevs Mod 3.1
 
 A retro Roblox sandbox prototype inspired by the classic 2008–2012 era. The project deliberately keeps the old Roblox visual language: blocky R6 avatars, plastic parts, Legacy font, grey windows and blue title bars.
 
@@ -31,3 +31,12 @@ A retro Roblox sandbox prototype inspired by the classic 2008–2012 era. The pr
 - Server browser, private server creation and TeleportService flow are not included in this build.
 - Tool Gun operations currently work only on parts created by the same player.
 - The game has not been tested in Roblox Studio in this environment. Test all scripts in a private test place before publishing.
+
+
+## MOST PLAYED global leaderboard
+- Each server creates a classic-style MOST PLAYED board in the lobby.
+- The board shows the top 10 players by total playtime across all servers of this experience.
+- Playtime is stored in an OrderedDataStore and the board refreshes every 60 seconds.
+- Publish the experience and enable **Game Settings → Security → Enable Studio Access to API Services** to test DataStores in Studio.
+- DataStore requests can fail or be throttled; the board displays an unavailable message and retries on the next refresh.
+- Session time is saved every 60 seconds, when a player leaves, and when the server closes.
