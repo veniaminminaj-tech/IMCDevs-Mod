@@ -293,13 +293,17 @@ local function runAdminCommand(admin, rawMessage)
                     end)
                     if teleported then
                         sent += 1
+                        pcall(function() transferRecords:RemoveAsync(tostring(target.UserId)) end)
                     else
                         failed += 1
                         warn("[IMCDevs 25back] Return failed for " .. target.Name .. ": " .. tostring(teleportError))
                         local fallbackOk = pcall(function()
                             TeleportService:TeleportAsync(record.PlaceId or game.PlaceId, {target})
                         end)
-                        if fallbackOk then sent += 1 end
+                        if fallbackOk then
+                            sent += 1
+                            pcall(function() transferRecords:RemoveAsync(tostring(target.UserId)) end)
+                        end
                     end
                 end
             end
