@@ -241,6 +241,7 @@ DoCosmeticAction.OnServerInvoke = function(player, action, skinId)
     if not data or not item then return false, "Unknown skin." end
 
     if action == "Buy" then
+        if not player:GetAttribute("IMCDevsTicketsLoaded") then return false, "Tickets are still loading. Try again in a moment." end
         if data.Owned[skinId] then return false, "You already own this skin." end
         local stats = player:FindFirstChild("leaderstats")
         local tickets = stats and stats:FindFirstChild("Tickets")
