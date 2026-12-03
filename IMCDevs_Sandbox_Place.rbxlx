@@ -1,0 +1,398 @@
+<?xml version='1.0' encoding='utf-8'?>
+<roblox version="4">
+  <Meta name="ExplicitAutoJoints">true</Meta>
+  <External>null</External>
+  <External>nil</External>
+  <Item class="Workspace" referent="RBX80E3341E7B0847A281F167E677707E21">
+    <Properties>
+      <float name="FallenPartsDestroyHeight">-120</float>
+      <string name="Name">Workspace</string>
+    </Properties>
+    <Item class="Part" referent="RBX1F32F84E27A8410880C9F8C7AC941378">
+      <Properties>
+        <bool name="Anchored">true</bool>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>-10</Y>
+          <Z>0</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">true</bool>
+        <Color3 name="Color">
+          <R>0.639216</R>
+          <G>0.635294</G>
+          <B>0.647059</B>
+        </Color3>
+        <string name="Name">Baseplate</string>
+        <Vector3 name="Size">
+          <X>1024</X>
+          <Y>20</Y>
+          <Z>1024</Z>
+        </Vector3>
+        <token name="TopSurface">3</token>
+        <float name="Transparency">0</float>
+      </Properties>
+    </Item>
+    <Item class="SpawnLocation" referent="RBXD6B88478DCD44208B627D1461EDF1AB2">
+      <Properties>
+        <bool name="Anchored">true</bool>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>0.5</Y>
+          <Z>0</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">true</bool>
+        <Color3 name="Color">
+          <R>0.05098</R>
+          <G>0.411765</G>
+          <B>0.67451</B>
+        </Color3>
+        <string name="Name">SandboxSpawn</string>
+        <Vector3 name="Size">
+          <X>14</X>
+          <Y>1</Y>
+          <Z>14</Z>
+        </Vector3>
+        <bool name="Neutral">true</bool>
+        <int name="Duration">0</int>
+        <token name="TopSurface">3</token>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="Lighting" referent="RBXADB9921D0F584701873DD73C1F8812A9">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <float name="Brightness">2</float>
+      <float name="ClockTime">14</float>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="RBXC8335DED57F941BCB95232CD8BC51F8F">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+  </Item>
+  <Item class="ServerScriptService" referent="RBXE0095E1D1CB04081AC388138BFC99030">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Script" referent="RBX3A01EF36460B4D35AF4022EB710CFAEA">
+      <Properties>
+        <bool name="Disabled">false</bool>
+        <string name="Name">SandboxReturnToLobby</string>
+        <ProtectedString name="Source">-- IMCDevs Sandbox | return to lobby (SANDBOX place)
+-- Place this Script in ServerScriptService of the sandbox place.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TeleportService = game:GetService("TeleportService")
+
+local LOBBY_PLACE_ID = 0 -- &lt;&lt;&lt; PUT YOUR LOBBY PLACE ID HERE
+
+local remote = Instance.new("RemoteFunction")
+remote.Name = "IMCDevsReturnToLobby"
+remote.Parent = ReplicatedStorage
+
+local busy = {}
+
+remote.OnServerInvoke = function(player)
+	if LOBBY_PLACE_ID == 0 then
+		return false, "Lobby ID not set yet"
+	end
+	if busy[player] then return false, "Please wait..." end
+	busy[player] = true
+	task.delay(8, function() busy[player] = nil end)
+	local ok, err = pcall(function()
+		TeleportService:TeleportAsync(LOBBY_PLACE_ID, { player })
+	end)
+	if not ok then
+		warn("[IMCDevs Sandbox] Return teleport failed: " .. tostring(err))
+		return false, "Teleport failed"
+	end
+	return true
+end
+
+Players.PlayerRemoving:Connect(function(player) busy[player] = nil end)
+</ProtectedString>
+      </Properties>
+    </Item>
+    <Item class="Script" referent="RBXA0049C5F7F1D43689033A9E391320683">
+      <Properties>
+        <bool name="Disabled">false</bool>
+        <string name="Name">IMCDevsGuestSkin</string>
+        <ProtectedString name="Source">-- IMCDevs Mod | Guest look + cap for every player (classic Roblox style)
+-- Place this Script in ServerScriptService.
+-- Rig type: R6 is requested here and in IMCDevsServer. For a 100% guarantee also set
+-- Game Settings &gt; Avatar &gt; Avatar Type = R6 (Studio, Home &gt; Game Settings).
+
+local Players = game:GetService("Players")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+pcall(function() StarterPlayer.CharacterRigType = Enum.HumanoidRigType.R6 end)
+pcall(function() StarterPlayer.LoadCharacterAppearance = false end) -- no shirts/pants/hats from the real avatar
+
+local CAP_NAME = "IMCDevsGuestCap"
+local DRESSED_ATTRIBUTE = "IMCDevsGuestLook"
+
+local GUEST = {
+	Head = Color3.fromRGB(245, 205, 48),   -- Bright yellow
+	Torso = Color3.fromRGB(13, 105, 172),  -- Bright blue
+	Arm = Color3.fromRGB(245, 205, 48),    -- Bright yellow
+	Leg = Color3.fromRGB(164, 189, 71),    -- Br. yellowish green
+}
+local CAP_RED = Color3.fromRGB(196, 40, 28)
+local CAP_DARK_RED = Color3.fromRGB(150, 30, 22)
+
+local warnedRig = false
+
+local function newPart(parent, name, size, color)
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.Color = color
+	part.Material = Enum.Material.Plastic
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Massless = true
+	part.Parent = parent
+	return part
+end
+
+local function buildCap()
+	local cap = Instance.new("Accessory")
+	cap.Name = CAP_NAME
+
+	-- Dome (a squashed sphere), sits on top of the head.
+	local handle = newPart(cap, "Handle", Vector3.new(1.45, 0.95, 1.45), CAP_RED)
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Parent = handle
+	local attachment = Instance.new("Attachment")
+	attachment.Name = "HatAttachment"
+	attachment.Position = Vector3.new(0, -0.15, 0)
+	attachment.Parent = handle
+
+	local function weldPiece(piece, offset)
+		local weld = Instance.new("Weld")
+		weld.Part0 = handle
+		weld.Part1 = piece
+		weld.C0 = offset
+		weld.Parent = piece
+	end
+
+	-- Visor in front (R6 faces -Z).
+	local visor = newPart(cap, "Visor", Vector3.new(1.25, 0.14, 0.95), CAP_DARK_RED)
+	weldPiece(visor, CFrame.new(0, -0.3, -0.95) * CFrame.Angles(math.rad(8), 0, 0))
+	-- Little button on top, like a classic baseball cap.
+	local button = newPart(cap, "Button", Vector3.new(0.3, 0.2, 0.3), CAP_DARK_RED)
+	weldPiece(button, CFrame.new(0, 0.5, 0))
+	return cap
+end
+
+local function stripClothes(character)
+	for _, child in ipairs(character:GetChildren()) do
+		if child:IsA("Shirt") or child:IsA("Pants") or child:IsA("ShirtGraphic")
+			or child:IsA("CharacterMesh") or child:IsA("Hat")
+			or (child:IsA("Accessory") and child.Name ~= CAP_NAME) then
+			child:Destroy()
+		end
+	end
+end
+
+local function paintGuest(character)
+	local colors = character:FindFirstChildOfClass("BodyColors")
+	if not colors then
+		colors = Instance.new("BodyColors")
+		colors.Parent = character
+	end
+	colors.HeadColor3 = GUEST.Head
+	colors.TorsoColor3 = GUEST.Torso
+	colors.LeftArmColor3 = GUEST.Arm
+	colors.RightArmColor3 = GUEST.Arm
+	colors.LeftLegColor3 = GUEST.Leg
+	colors.RightLegColor3 = GUEST.Leg
+end
+
+local function giveGuestLook(character)
+	local humanoid = character:FindFirstChildOfClass("Humanoid") or character:WaitForChild("Humanoid", 10)
+	if not humanoid then return end
+
+	if humanoid.RigType ~= Enum.HumanoidRigType.R6 and not warnedRig then
+		warnedRig = true
+		warn("[IMCDevs] A player spawned as R15. Set Game Settings &gt; Avatar &gt; Avatar Type to R6.")
+	end
+
+	stripClothes(character)
+	if not character:GetAttribute(DRESSED_ATTRIBUTE) then
+		character:SetAttribute(DRESSED_ATTRIBUTE, true)
+		paintGuest(character)
+	end
+	if not character:FindFirstChild(CAP_NAME) then
+		humanoid:AddAccessory(buildCap())
+	end
+end
+
+local function watch(player)
+	player.CharacterAdded:Connect(giveGuestLook)
+	player.CharacterAppearanceLoaded:Connect(function(character)
+		stripClothes(character)
+		-- If a real avatar overwrote the colors, put the guest colors back
+		-- (unless a Christmas skin from the shop is currently worn).
+		if not character:FindFirstChild("IMCDevsChristmasCosmetic") then
+			paintGuest(character)
+		end
+		if not character:FindFirstChild(CAP_NAME) then
+			local humanoid = character:FindFirstChildOfClass("Humanoid")
+			if humanoid then humanoid:AddAccessory(buildCap()) end
+		end
+	end)
+	if player.Character then
+		task.spawn(giveGuestLook, player.Character)
+	end
+end
+
+Players.PlayerAdded:Connect(watch)
+for _, player in ipairs(Players:GetPlayers()) do
+	watch(player)
+end
+</ProtectedString>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="RBXA72075374CD240999C625C71CCDA3222">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+      <bool name="LoadCharacterAppearance">false</bool>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="RBX9AB786DE33604EA0A7A38A2F00E6F8DC">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="LocalScript" referent="RBX70BA4CB1A84048C2AB323AE6231B3C50">
+        <Properties>
+          <bool name="Disabled">false</bool>
+          <string name="Name">RoomCodePanel</string>
+          <ProtectedString name="Source">-- IMCDevs Sandbox | Room code panel + back-to-lobby button
+-- Place this LocalScript in StarterPlayer &gt; StarterPlayerScripts (SANDBOX place).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TeleportService = game:GetService("TeleportService")
+
+local player = Players.LocalPlayer
+
+local roomCode, hostName, role
+local okData, data = pcall(function() return TeleportService:GetLocalPlayerTeleportData() end)
+if okData and typeof(data) == "table" then
+	roomCode = typeof(data.roomCode) == "string" and data.roomCode or nil
+	hostName = typeof(data.hostName) == "string" and data.hostName or nil
+	role = data.role
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "IMCDevsRoomPanel"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 50
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local function make(className, props, parent)
+	local object = Instance.new(className)
+	for k, v in pairs(props) do object[k] = v end
+	object.Parent = parent
+	return object
+end
+
+local panel = make("Frame", {
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -10, 0, 10),
+	Size = UDim2.fromOffset(210, 112),
+	BackgroundColor3 = Color3.fromRGB(32, 58, 86),
+	BorderColor3 = Color3.fromRGB(245, 205, 48),
+	BorderSizePixel = 2,
+}, gui)
+
+make("TextLabel", {
+	Size = UDim2.new(1, 0, 0, 20),
+	BackgroundTransparency = 1,
+	TextColor3 = Color3.fromRGB(245, 205, 48),
+	Font = Enum.Font.Legacy,
+	TextSize = 14,
+	Text = role == "host" and "YOUR ROOM CODE" or "ROOM CODE",
+}, panel)
+
+make("TextBox", {
+	Position = UDim2.fromOffset(10, 22),
+	Size = UDim2.new(1, -20, 0, 36),
+	BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+	BorderSizePixel = 1,
+	TextColor3 = Color3.fromRGB(25, 25, 25),
+	Font = Enum.Font.Legacy,
+	TextSize = 26,
+	Text = roomCode or "-----",
+	TextEditable = false,
+	ClearTextOnFocus = false,
+}, panel)
+
+make("TextLabel", {
+	Position = UDim2.fromOffset(0, 60),
+	Size = UDim2.new(1, 0, 0, 16),
+	BackgroundTransparency = 1,
+	TextColor3 = Color3.fromRGB(255, 255, 255),
+	Font = Enum.Font.Legacy,
+	TextSize = 13,
+	Text = hostName and ("Host: " .. hostName) or "Share the code with friends",
+}, panel)
+
+local back = make("TextButton", {
+	Position = UDim2.fromOffset(10, 80),
+	Size = UDim2.new(1, -20, 0, 26),
+	BackgroundColor3 = Color3.fromRGB(196, 40, 28),
+	BorderSizePixel = 1,
+	TextColor3 = Color3.fromRGB(255, 255, 255),
+	Font = Enum.Font.Legacy,
+	TextSize = 15,
+	Text = "BACK TO LOBBY",
+}, panel)
+
+local returnRemote = ReplicatedStorage:WaitForChild("IMCDevsReturnToLobby", 30)
+local clicking = false
+back.MouseButton1Click:Connect(function()
+	if clicking or not returnRemote then return end
+	clicking = true
+	local ok, success, message = pcall(function() return returnRemote:InvokeServer() end)
+	if ok and not success then
+		back.Text = tostring(message or "Not available")
+		task.delay(3, function() back.Text = "BACK TO LOBBY" end)
+	end
+	task.delay(3, function() clicking = false end)
+end)
+</ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="SoundService" referent="RBX2A5B48BBD3174242BD3E97034E4847A9">
+    <Properties>
+      <string name="Name">SoundService</string>
+    </Properties>
+  </Item>
+</roblox>
