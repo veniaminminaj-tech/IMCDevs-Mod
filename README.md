@@ -51,6 +51,6 @@ A classic Roblox sandbox inspired by the 2008–2012 era: blocky R6 characters, 
 ## Custom inventory
 - Add `IMCDevsInventory.client.lua` as a LocalScript under `StarterPlayer > StarterPlayerScripts`.
 - Press `Tab` or `B` (or tap BAG) to open/close the backpack. Use keys `1`–`6` or tap a hotbar slot to equip/unequip.
-- The inventory reads harmless Roblox `Tool` instances from the player's Backpack/Character. To categorize a custom safe item, set its `InventoryCategory` attribute to `Building`, `Utility`, `Food`, or `Cosmetic`. It also recognizes `Physics Tool`, `Tool Gun`, `Weld Tool`, `Paint Tool`, `Camera`, and `Flashlight` by name.
+- The inventory reads only the explicitly allowlisted harmless sandbox utilities: `Physics Tool`, `Tool Gun`, `Weld Tool`, `Paint Tool`, `Camera`, and `Flashlight`.
 - Search items in the backpack. Select an empty hotbar slot, then tap an item to assign it there. The Roblox default Backpack UI is disabled while this custom UI is active.
 - Hotbar assignments are session-only and reset when the player rejoins; item ownership remains controlled by the game's existing systems.
