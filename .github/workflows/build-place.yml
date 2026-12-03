@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build-place:
     runs-on: ubuntu-latest
@@ -15,6 +15,13 @@ jobs:
           python-version: "3.12"
       - name: Build RBXLX from repository scripts
         run: python .github/scripts/build_place.py
+      - name: Commit generated RBXLX to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/IMCDevs-Mod.rbxlx
+          git commit -m "Build latest IMCDevs Roblox place" || echo "No place changes to commit"
+          git push
       - name: Upload Roblox place
         uses: actions/upload-artifact@v4
         with:
