@@ -140,13 +140,31 @@ end
 local function applySkin(character, skinId)
     local old = character:FindFirstChild("IMCDevsChristmasCosmetic")
     if old then old:Destroy() end
-    if not skinId or not ITEMS[skinId] then return end
+
+    local bodyColors = character:FindFirstChildOfClass("BodyColors")
+    local originalColors = character:FindFirstChild("IMCDevsOriginalBodyColors")
+    if not skinId or not ITEMS[skinId] then
+        if bodyColors and originalColors then
+            bodyColors.HeadColor3 = originalColors.HeadColor3
+            bodyColors.TorsoColor3 = originalColors.TorsoColor3
+            bodyColors.LeftArmColor3 = originalColors.LeftArmColor3
+            bodyColors.RightArmColor3 = originalColors.RightArmColor3
+            bodyColors.LeftLegColor3 = originalColors.LeftLegColor3
+            bodyColors.RightLegColor3 = originalColors.RightLegColor3
+            originalColors:Destroy()
+        end
+        return
+    end
 
     local item = ITEMS[skinId]
-    local bodyColors = character:FindFirstChildOfClass("BodyColors")
     if not bodyColors then
         bodyColors = Instance.new("BodyColors")
         bodyColors.Parent = character
+    end
+    if not originalColors then
+        originalColors = bodyColors:Clone()
+        originalColors.Name = "IMCDevsOriginalBodyColors"
+        originalColors.Parent = character
     end
     bodyColors.HeadColor3 = item.Arms
     bodyColors.LeftArmColor3 = item.Arms
