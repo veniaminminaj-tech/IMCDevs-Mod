@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local skinStore = DataStoreService:GetDataStore("IMCDevs_ChristmasSkins_v1")
 local remotes = ReplicatedStorage:WaitForChild("IMCDevsSystemsRemotes")
@@ -184,14 +185,41 @@ end
 
 local function applyToPlayer(player)
     local data = playerData[player.UserId]
+    if not data then return end
+
     local character = player.Character
-    if data and character then
+    if character then
         local humanoid = character:FindFirstChildOfClass("Humanoid") or character:WaitForChild("Humanoid", 10)
         if humanoid and humanoid.RigType == Enum.HumanoidRigType.R6 then
             applySkin(character, data.Equipped)
         end
     end
+
+    -- Also dress this player's own R6 mannequins created by ModMaker.
+    local mannequinName = "PlayerDummy_" .. tostring(player.UserId)
+    for _, object in ipairs(Workspace:GetDescendants()) do
+        if object:IsA("Model") and object.Name == mannequinName then
+            local humanoid = object:FindFirstChildOfClass("Humanoid")
+            if humanoid and humanoid.RigType == Enum.HumanoidRigType.R6 then
+                applySkin(object, data.Equipped)
+            end
+        end
+    end
 end
+
+Workspace.DescendantAdded:Connect(function(object)
+    if not object:IsA("Model") then return end
+    local ownerId = tonumber(string.match(object.Name, "^PlayerDummy_(%d+)$"))
+    if not ownerId then return end
+    task.defer(function()
+        local player = Players:GetPlayerByUserId(ownerId)
+        local data = player and playerData[ownerId]
+        local humanoid = object:FindFirstChildOfClass("Humanoid")
+        if data and humanoid and humanoid.RigType == Enum.HumanoidRigType.R6 then
+            applySkin(object, data.Equipped)
+        end
+    end)
+end)
 
 Players.PlayerAdded:Connect(function(player)
     loadData(player)
