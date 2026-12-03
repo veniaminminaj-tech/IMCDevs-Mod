@@ -39,10 +39,6 @@ end
 
 local function isSafeInventoryTool(tool)
     -- Only show harmless sandbox/building utilities. Other Tool types are intentionally excluded.
-    local category = tool:GetAttribute("InventoryCategory")
-    if category == "Building" or category == "Utility" or category == "Food" or category == "Cosmetic" then
-        return true
-    end
     local safeNames = {
         ["Physics Tool"] = true,
         ["Tool Gun"] = true,
