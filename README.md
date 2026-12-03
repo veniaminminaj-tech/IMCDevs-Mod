@@ -66,3 +66,10 @@ A classic Roblox sandbox inspired by the 2008–2012 era: blocky R6 characters, 
 
 ## Download source ZIP
 - GitHub Actions workflow `Package IMCDevs Mod` creates a ZIP artifact after each push to `main`. Open the repository's Actions tab, select the latest successful run, and download `IMCDevs-Mod-source`.
+
+
+## Roblox place file build
+- GitHub Actions workflow **Build Roblox Place** creates an `.rbxlx` artifact from all Lua files under `src/`.
+- The generated place includes the server scripts, StarterPlayer LocalScripts, and a simple starter plaza/baseplate.
+- This workflow does not reconstruct the earlier custom V3.8 map or the imported mesh assets; it packages the current repository scripts into a clean starter place.
+- Hold **1** for the radial tool selector; release **1** to equip the highlighted safe tool. The inventory hotbar is bound to **2–6**.
