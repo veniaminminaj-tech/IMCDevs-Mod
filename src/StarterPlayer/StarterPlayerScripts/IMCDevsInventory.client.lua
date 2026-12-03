@@ -37,6 +37,23 @@ local function getHumanoid()
     return character and character:FindFirstChildOfClass("Humanoid")
 end
 
+local function isSafeInventoryTool(tool)
+    -- Only show harmless sandbox/building utilities. Other Tool types are intentionally excluded.
+    local category = tool:GetAttribute("InventoryCategory")
+    if category == "Building" or category == "Utility" or category == "Food" or category == "Cosmetic" then
+        return true
+    end
+    local safeNames = {
+        ["Physics Tool"] = true,
+        ["Tool Gun"] = true,
+        ["Weld Tool"] = true,
+        ["Paint Tool"] = true,
+        ["Camera"] = true,
+        ["Flashlight"] = true,
+    }
+    return safeNames[tool.Name] == true
+end
+
 local function getTools()
     local result, seen = {}, {}
     local backpack = player:FindFirstChildOfClass("Backpack")
@@ -44,7 +61,7 @@ local function getTools()
     local function collect(container)
         if not container then return end
         for _, child in ipairs(container:GetChildren()) do
-            if child:IsA("Tool") and not seen[child] then
+            if child:IsA("Tool") and isSafeInventoryTool(child) and not seen[child] then
                 seen[child] = true
                 table.insert(result, child)
             end
