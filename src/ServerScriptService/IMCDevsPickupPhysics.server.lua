@@ -44,7 +44,7 @@ end
 
 local function addPickupPrompt(tool)
     if not tool:IsA("Tool") or not SAFE_TOOL_NAMES[tool.Name] then return end
-    if tool.Parent ~= Workspace then return end
+    if not tool:IsDescendantOf(Workspace) then return end
     local handle = tool:FindFirstChild("Handle")
     if not handle or not handle:IsA("BasePart") then return end
     if handle:FindFirstChild("IMCDevsPickupPrompt") then return end
@@ -60,7 +60,7 @@ local function addPickupPrompt(tool)
     prompt.Parent = handle
 
     prompt.Triggered:Connect(function(player)
-        if not tool.Parent or tool.Parent ~= Workspace then return end
+        if not tool.Parent or not tool:IsDescendantOf(Workspace) then return end
         local root = getRoot(player)
         if not root or (root.Position - handle.Position).Magnitude > MAX_PICKUP_DISTANCE + 2 then return end
         local backpack = player:FindFirstChildOfClass("Backpack")
@@ -79,7 +79,9 @@ local function watchContainer(container)
     end)
 end
 
-watchContainer(Workspace)
+for _, item in ipairs(Workspace:GetDescendants()) do
+    if item:IsA("Tool") then task.defer(addPickupPrompt, item) end
+end
 Workspace.DescendantAdded:Connect(function(item)
     if item:IsA("Tool") then task.defer(addPickupPrompt, item) end
 end)
