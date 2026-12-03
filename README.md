@@ -54,3 +54,15 @@ A classic Roblox sandbox inspired by the 2008–2012 era: blocky R6 characters, 
 - The inventory reads only the explicitly allowlisted harmless sandbox utilities: `Physics Tool`, `Tool Gun`, `Weld Tool`, `Paint Tool`, `Camera`, and `Flashlight`.
 - Search items in the backpack. Select an empty hotbar slot, then tap an item to assign it there. The Roblox default Backpack UI is disabled while this custom UI is active.
 - Hotbar assignments are session-only and reset when the player rejoins; item ownership remains controlled by the game's existing systems.
+
+
+## Radial tool selector and safe pickup
+- Add `IMCDevsRadialTools.client.lua` as a LocalScript under `StarterPlayer > StarterPlayerScripts`.
+- Hold `1` to open the circular tool selector, point toward one of the six slots, then release `1` to equip it. The radial selector is bound only to key `1`.
+- The custom inventory hotbar uses keys `2`–`6`; key `1` is reserved for the radial menu.
+- Add `IMCDevsPickupPhysics.server.lua` as a Script under `ServerScriptService`, and `IMCDevsPhysicsGun.client.lua` as a LocalScript under `StarterPlayer > StarterPlayerScripts`.
+- Safe world Tools with a `Handle` can be picked up with `E`. The Physics Tool can grab and reposition loose props. Player characters are excluded.
+- Only the allowlisted sandbox tools are shown or picked up: Physics Tool, Tool Gun, Weld Tool, Paint Tool, Camera and Flashlight.
+
+## Download source ZIP
+- GitHub Actions workflow `Package IMCDevs Mod` creates a ZIP artifact after each push to `main`. Open the repository's Actions tab, select the latest successful run, and download `IMCDevs-Mod-source`.
