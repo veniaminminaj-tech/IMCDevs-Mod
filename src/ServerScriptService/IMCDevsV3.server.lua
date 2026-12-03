@@ -6,6 +6,27 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+-- Emergency landing surface exists before the rest of the world is generated.
+Workspace.FallenPartsDestroyHeight = -120
+local emergencyGround = Instance.new("Part")
+emergencyGround.Name = "IMCDevsEmergencyGround"
+emergencyGround.Size = Vector3.new(600, 4, 600)
+emergencyGround.Position = Vector3.new(0, -2, 0)
+emergencyGround.Anchored = true
+emergencyGround.CanCollide = true
+emergencyGround.Material = Enum.Material.Grass
+emergencyGround.Color = Color3.fromRGB(75, 145, 75)
+emergencyGround.Parent = Workspace
+
+local emergencySpawn = Instance.new("SpawnLocation")
+emergencySpawn.Name = "IMCDevsEmergencySpawn"
+emergencySpawn.Size = Vector3.new(12, 1, 12)
+emergencySpawn.Position = Vector3.new(0, 3, 0)
+emergencySpawn.Anchored = true
+emergencySpawn.Neutral = true
+emergencySpawn.Duration = 0
+emergencySpawn.Parent = Workspace
+
 local CONFIG = {
     MaxPropsPerPlayer = 50,
     MaxActionDistance = 70,
@@ -275,7 +296,7 @@ end)
     lobby.Name = "Lobby"
     lobby.Parent = world
 
-    part(lobby, "GrassBase", Vector3.new(240, 4, 240), CFrame.new(0, -2, 0), Color3.fromRGB(75, 145, 75), Enum.Material.Grass)
+    part(lobby, "GrassBase", Vector3.new(600, 4, 600), CFrame.new(0, -2, 0), Color3.fromRGB(75, 145, 75), Enum.Material.Grass)
     part(lobby, "SpawnPlatform", Vector3.new(64, 2, 64), CFrame.new(0, 1, 0), Color3.fromRGB(165, 165, 165))
     part(lobby, "SpawnBlueTrim", Vector3.new(66, 1, 66), CFrame.new(0, 0, 0), Color3.fromRGB(35, 90, 160))
     part(lobby, "WelcomeBoard", Vector3.new(34, 16, 1), CFrame.new(0, 12, -42), Color3.fromRGB(45, 90, 150))
@@ -300,6 +321,72 @@ end)
         local x = (i - 2.5) * 28
         part(lobby, "RetroPillar" .. i, Vector3.new(5, 18, 5), CFrame.new(x, 10, -29), colors[i])
         part(lobby, "PillarCap" .. i, Vector3.new(7, 2, 7), CFrame.new(x, 20, -29), Color3.fromRGB(210, 210, 210))
+    end
+
+    -- Expanded island: park, prop yard, build zone, obby and safe boundaries.
+    part(lobby, "MainRoadSouth", Vector3.new(24, 0.5, 150), CFrame.new(0, 0.75, 145), Color3.fromRGB(90, 90, 95), Enum.Material.Concrete)
+    for i = 1, 9 do
+        part(lobby, "RoadMark" .. i, Vector3.new(1, 0.08, 7), CFrame.new(0, 1.05, 78 + i * 14), Color3.fromRGB(235, 220, 150))
+    end
+
+    -- West park.
+    part(lobby, "ParkGround", Vector3.new(130, 1, 150), CFrame.new(-175, 0.55, 28), Color3.fromRGB(85, 155, 78), Enum.Material.Grass)
+    part(lobby, "ParkPath", Vector3.new(12, 0.35, 140), CFrame.new(-175, 1.2, 28), Color3.fromRGB(185, 185, 180), Enum.Material.Concrete)
+    for index, point in ipairs({
+        Vector3.new(-220, 0, -18), Vector3.new(-175, 0, -18), Vector3.new(-130, 0, -18),
+        Vector3.new(-220, 0, 78), Vector3.new(-130, 0, 78),
+    }) do
+        part(lobby, "ParkTreeTrunk" .. index, Vector3.new(3, 8, 3), CFrame.new(point.X, 4, point.Z), Color3.fromRGB(112, 75, 42), Enum.Material.Wood)
+        part(lobby, "ParkTreeLeaves" .. index, Vector3.new(11, 9, 11), CFrame.new(point.X, 11, point.Z), Color3.fromRGB(55, 145, 65), Enum.Material.Grass)
+    end
+    part(lobby, "ParkBenchSeat", Vector3.new(10, 1, 3), CFrame.new(-210, 3, 35), Color3.fromRGB(150, 105, 65), Enum.Material.Wood)
+    part(lobby, "ParkBenchBack", Vector3.new(10, 4, 1), CFrame.new(-210, 5, 34), Color3.fromRGB(150, 105, 65), Enum.Material.Wood)
+    part(lobby, "ParkFountainBase", Vector3.new(18, 2, 18), CFrame.new(-175, 2, 28), Color3.fromRGB(115, 125, 135), Enum.Material.Concrete)
+    part(lobby, "ParkFountainWater", Vector3.new(13, 0.35, 13), CFrame.new(-175, 3.15, 28), Color3.fromRGB(70, 165, 220), Enum.Material.Glass)
+
+    -- East prop playground.
+    part(lobby, "PropYardGround", Vector3.new(132, 1, 145), CFrame.new(175, 0.55, 28), Color3.fromRGB(155, 155, 155), Enum.Material.Concrete)
+    part(lobby, "PropYardPad", Vector3.new(112, 0.3, 118), CFrame.new(175, 1.2, 28), Color3.fromRGB(70, 110, 160))
+    for row = 1, 3 do
+        for column = 1, 4 do
+            local x = 132 + column * 18
+            local z = -12 + row * 23
+            part(lobby, "YardCrate_" .. row .. "_" .. column, Vector3.new(10, 10, 10), CFrame.new(x, 6.5, z), Color3.fromRGB(150, 105, 65), Enum.Material.Wood)
+        end
+    end
+
+    -- South ModMaker building yard.
+    part(lobby, "BuildYardGround", Vector3.new(180, 1, 105), CFrame.new(0, 0.55, 225), Color3.fromRGB(165, 165, 165), Enum.Material.Concrete)
+    part(lobby, "BuildYardCenter", Vector3.new(150, 0.3, 78), CFrame.new(0, 1.2, 225), Color3.fromRGB(125, 145, 160))
+    for i = 1, 8 do
+        local x = -63 + (i - 1) * 18
+        part(lobby, "BuildBayLine" .. i, Vector3.new(0.5, 0.12, 68), CFrame.new(x, 1.42, 225), Color3.fromRGB(235, 205, 65))
+    end
+
+    -- North obby area, with the main island underneath every step.
+    part(lobby, "ObbyGround", Vector3.new(180, 1, 105), CFrame.new(0, 0.55, -205), Color3.fromRGB(90, 145, 80), Enum.Material.Grass)
+    part(lobby, "ObbyStart", Vector3.new(28, 2, 22), CFrame.new(-66, 2, -205), Color3.fromRGB(70, 120, 190))
+    local obbyColors = {
+        Color3.fromRGB(220, 75, 65), Color3.fromRGB(235, 185, 65),
+        Color3.fromRGB(70, 165, 90), Color3.fromRGB(65, 135, 205),
+        Color3.fromRGB(155, 95, 190), Color3.fromRGB(60, 175, 180),
+    }
+    for i = 1, 6 do
+        part(lobby, "ObbyStep" .. i, Vector3.new(13, 2, 13), CFrame.new(-43 + i * 17, 2 + (i % 2) * 2, -205), obbyColors[i])
+    end
+    part(lobby, "ObbyFinish", Vector3.new(28, 2, 22), CFrame.new(66, 2, -205), Color3.fromRGB(75, 165, 90))
+
+    -- Invisible walls around the island keep players inside the playable area.
+    local mapBounds = {
+        {Vector3.new(600, 24, 4), CFrame.new(0, 12, -298)},
+        {Vector3.new(600, 24, 4), CFrame.new(0, 12, 298)},
+        {Vector3.new(4, 24, 600), CFrame.new(-298, 12, 0)},
+        {Vector3.new(4, 24, 600), CFrame.new(298, 12, 0)},
+    }
+    for index, bound in ipairs(mapBounds) do
+        local wall = part(lobby, "MapBoundary" .. index, bound[1], bound[2], Color3.fromRGB(75, 145, 75))
+        wall.Transparency = 1
+        wall.CastShadow = false
     end
 
     local spawn = Instance.new("SpawnLocation")
@@ -337,6 +424,57 @@ end)
     end
 end
 buildLobby()
+
+-- The lobby now exists: retire the emergency surface and place connected players safely.
+local readyLobby = world:FindFirstChild("Lobby")
+local readySpawn = readyLobby and readyLobby:FindFirstChild("ClassicSpawn")
+if readySpawn then
+    emergencySpawn:Destroy()
+    emergencyGround:Destroy()
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player.Character then
+            player.Character:PivotTo(readySpawn.CFrame * CFrame.new(0, 3.1, 0))
+        end
+    end
+else
+    warn("[IMCDevs] No ClassicSpawn was generated; emergency platform remains active.")
+end
+
+local function bindFallRecovery(player: Player)
+    player.CharacterAdded:Connect(function(character)
+        task.delay(1, function()
+            if not character.Parent then return end
+            local root = character:FindFirstChild("HumanoidRootPart")
+            local lobby = world:FindFirstChild("Lobby")
+            local spawn = lobby and lobby:FindFirstChild("ClassicSpawn")
+            if root and spawn and root.Position.Y < -20 then
+                character:PivotTo(spawn.CFrame * CFrame.new(0, 3.1, 0))
+            end
+        end)
+    end)
+end
+Players.PlayerAdded:Connect(bindFallRecovery)
+for _, player in ipairs(Players:GetPlayers()) do
+    bindFallRecovery(player)
+end
+
+task.spawn(function()
+    while true do
+        task.wait(1)
+        local lobby = world:FindFirstChild("Lobby")
+        local spawn = lobby and lobby:FindFirstChild("ClassicSpawn")
+        if spawn then
+            for _, player in ipairs(Players:GetPlayers()) do
+                local character = player.Character
+                local root = character and character:FindFirstChild("HumanoidRootPart")
+                if root and root.Position.Y < -35 then
+                    character:PivotTo(spawn.CFrame * CFrame.new(0, 3.1, 0))
+                    root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+                end
+            end
+        end
+    end
+end)
 
 local shapes: {[string]: Vector3} = {
     Block = Vector3.new(4, 4, 4),
