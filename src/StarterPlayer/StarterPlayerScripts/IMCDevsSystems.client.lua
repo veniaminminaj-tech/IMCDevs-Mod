@@ -316,8 +316,20 @@ local function renderSkins()
     end
 end
 
+local function refreshCosmetics()
+    local ok, ready, newCatalog, newOwned, newEquipped = pcall(function()
+        return getCosmetics:InvokeServer()
+    end)
+    if ok and ready then
+        catalog, currentOwned, currentEquipped = newCatalog, newOwned, newEquipped
+        return true
+    end
+    return false
+end
+
 local function setTab(tab)
     activeTab = tab
+    if tab == "skins" and #catalog == 0 then refreshCosmetics() end
     ticketsTab.BackgroundColor3 = tab == "tickets" and Color3.fromRGB(35, 75, 130) or Color3.fromRGB(65, 95, 145)
     skinsTab.BackgroundColor3 = tab == "skins" and Color3.fromRGB(25, 100, 55) or Color3.fromRGB(45, 125, 75)
     if tab == "tickets" then renderTickets() else renderSkins() end
@@ -341,7 +353,10 @@ end
 
 shopButton.MouseButton1Click:Connect(function()
     shop.Visible = not shop.Visible
-    if shop.Visible then setTab("skins") end
+    if shop.Visible then
+        refreshCosmetics()
+        setTab("skins")
+    end
 end)
 
 local function bindTickets()
