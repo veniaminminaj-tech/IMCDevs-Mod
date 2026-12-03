@@ -70,6 +70,10 @@ A classic Roblox sandbox inspired by the 2008–2012 era: blocky R6 characters, 
 
 ## Roblox place file build
 - GitHub Actions workflow **Build Roblox Place** creates an `.rbxlx` artifact from all Lua files under `src/`.
-- The generated place includes the server scripts, StarterPlayer LocalScripts, and a simple starter plaza/baseplate.
-- This workflow does not reconstruct the earlier custom V3.8 map or the imported mesh assets; it packages the current repository scripts into a clean starter place.
+- The generated place starts from the complete IMCDevs Mod 3.8 map and keeps its lobby, park/build areas, world props, mannequin and ModMaker scripts.
+- The workflow merges the current safe scripts: Tickets/admin/meetup systems, Christmas cosmetics, E pickup, Physics Tool, inventory and radial selector. The seven imported decorative models remain simplified part-based recreations, not the exact original mesh assets.
 - Hold **1** for the radial tool selector; release **1** to equip the highlighted safe tool. The inventory hotbar is bound to **2–6**.
+
+
+## Restored full place
+The generated `dist/IMCDevs-Mod.rbxlx` is based on `IMCDevs_Mod_3_8_MODELS.rbxlx`, not a blank starter map. The build keeps the original V3.8 world and swaps the older Tickets UI/server scripts for the current systems scripts to avoid duplicate leaderstats/remotes. The older V2/V3 source files remain in `src` for reference but are not inserted into this place because they duplicate world/core systems already present in V3.8.
