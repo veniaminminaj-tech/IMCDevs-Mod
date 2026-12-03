@@ -496,7 +496,7 @@ if getCharacter() then bindCharacter(getCharacter()) else
 end
 
 local keyCodes = {
-    Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three,
+    Enum.KeyCode.Two, Enum.KeyCode.Three,
     Enum.KeyCode.Four, Enum.KeyCode.Five, Enum.KeyCode.Six,
 }
 UserInputService.InputBegan:Connect(function(input, processed)
