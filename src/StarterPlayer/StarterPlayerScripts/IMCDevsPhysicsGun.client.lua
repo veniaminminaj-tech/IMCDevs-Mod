@@ -17,6 +17,7 @@ local equippedTool = nil
 local held = false
 local updateConnection = nil
 local lastUpdate = 0
+local boundTools = {}
 
 local function isPhysicsTool(tool)
     return tool and tool:IsA("Tool") and tool.Name == "Physics Tool"
@@ -61,7 +62,8 @@ local function startHolding()
 end
 
 local function bindTool(tool)
-    if not isPhysicsTool(tool) then return end
+    if not isPhysicsTool(tool) or boundTools[tool] then return end
+    boundTools[tool] = true
     tool.Equipped:Connect(function()
         equippedTool = tool
     end)
