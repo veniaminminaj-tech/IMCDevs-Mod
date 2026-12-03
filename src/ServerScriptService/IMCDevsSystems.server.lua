@@ -96,6 +96,7 @@ local function loadPlayerData(player)
     elseif not ok then
         warn("[IMCDevs Tickets] Load failed for " .. player.Name .. ": " .. tostring(saved))
     end
+    player:SetAttribute("IMCDevsTicketsLoaded", true)
 end
 
 Players.PlayerAdded:Connect(loadPlayerData)
