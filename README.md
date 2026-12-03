@@ -1,4 +1,4 @@
-# IMCDevs Mod 3.2
+# IMCDevs Mod 3.6 - Christmas Shop
 
 A classic Roblox sandbox inspired by the 2008–2012 era: blocky R6 characters, plastic parts, Legacy font and grey/blue windows.
 
@@ -6,6 +6,7 @@ A classic Roblox sandbox inspired by the 2008–2012 era: blocky R6 characters, 
 - Classic lobby, F6 ModMaker, build palette, Tool Gun and R6 mannequins.
 - Physical MOST PLAYED board in every server lobby, showing the global top 10 by total playtime across all servers. It refreshes every 60 seconds.
 - Persistent Tickets currency displayed in leaderstats and a small HUD.
+- Christmas cosmetics shop: Santa, Elf, Snowman, Gingerbread and Ice Knight skins purchasable with Tickets. Owned skins and equipped choice are saved; skins apply to R6 player characters.
 - Ticket shop UI for Roblox Developer Products. Product IDs and rewards must be configured in IMCDevsSystems.server.lua.
 - Admin tools: speed, jump, freeze, unfreeze, bring, goto, sit, visual-only explode, jail, unjail, respawn, announce and help.
 - Admin command `;give tckets username amount` grants Tickets.
@@ -14,7 +15,7 @@ A classic Roblox sandbox inspired by the 2008–2012 era: blocky R6 characters, 
 
 ## Install
 1. In Roblox Studio, set StarterPlayer > CharacterRigType to R6.
-2. Put IMCDevsV3.server.lua and IMCDevsSystems.server.lua in ServerScriptService as separate Scripts.
+2. Put IMCDevsV3.server.lua, IMCDevsSystems.server.lua and ChristmasShop.server.lua in ServerScriptService as separate Scripts.
 3. Put IMCDevsV3.client.lua and IMCDevsSystems.client.lua in StarterPlayer > StarterPlayerScripts as separate LocalScripts.
 4. Publish the experience.
 5. In Game Settings > Security, enable Enable Studio Access to API Services for Studio DataStore testing.
@@ -40,7 +41,8 @@ A classic Roblox sandbox inspired by the 2008–2012 era: blocky R6 characters, 
 - The cross-server meetup is limited to this same Roblox experience and capped at 25 players per request. Players are randomly selected from active servers; no queue is used. MessagingService delivery, MemoryStore availability, server capacity and teleport failures can affect the result.
 - 25back uses the recorded source server JobId. If that server has shut down, Roblox may place the player in another public server instead.
 - Admin commands are restricted to the experience owner and configured AdminUserIds.
-- Tickets persist through DataStore. Paid purchases remain unavailable until real Developer Product IDs are configured.
+- Tickets and Christmas skin ownership/equipped choices persist through DataStore. Paid Ticket packs remain unavailable until real Developer Product IDs are configured.
+- The Christmas shop uses R6 body colors and simple welded festive accessories; it does not require external clothing asset IDs.
 - DataStore and cross-server APIs require a published experience; enable Studio API access for DataStore tests.
 - Roblox chat filtering and platform reporting remain enabled.
 - The scripts have not been run in Roblox Studio in this environment. Test in a private place with multiple live servers before publishing to players.
